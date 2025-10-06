@@ -1,0 +1,5 @@
+....vector<pair<char, int>> st;
+ st.back().first......for getting the last character we can use :
+ but cout<<st.back().....give errors
+
+
