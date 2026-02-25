@@ -1,0 +1,111 @@
+// ================= LEFT OPERAND DECIDES TYPE / BEHAVIOR =================
+
+// 1) Bitwise Shift Operators (<<, >>)
+// Left operand decides shift width
+1 << 40;        // int shift (undefined if >= 32)
+1LL << 40;      // long long shift (safe up to 63)
+
+long long k = 32;
+1 << k;         // still int shift (UB)
+1LL << k;       // long long shift (correct)
+
+
+// 2) Compound Assignment Operators (+=, -=, *=, /=, %=, <<=, >>=)
+// Result converted back to type of left operand
+int a = 5;
+double b = 2.5;
+a += b;         // a = (int)(a + b) left operand dominant
+double c=a+b;// ans is 7.5 normal cpp behaviour
+cout<<a+b;  // 7.5 normal cpp behaviour
+
+
+
+
+int x = 10;
+long long y = 10000000000LL;
+x += y;         // truncated to int
+
+
+// 3) Simple Assignment (=)
+// RHS converted to type of LHS
+int m;
+double n = 3.7;
+m = n;          // m = 3
+
+
+// 4) Stream Operators (<<, >>)
+// Left operand decides overload
+#include <iostream>
+using namespace std;
+
+cout << 5;      // ostream operator<<
+cin >> m;       // istream operator>>
+
+
+// 5) Pointer Arithmetic
+// Left operand pointer type decides step size
+int arr[5];
+int* p = arr;
+p + 1;          // moves 4 bytes (sizeof int)
+
+double* dp;
+dp + 1;         // moves 8 bytes (sizeof double)
+
+
+// 6) Member Access (. and ->)
+// Left operand decides which class member is accessed
+class A {
+public:
+    void show() {}
+};
+
+A obj;
+A* ptr = &obj;
+
+obj.show();
+ptr->show();
+
+
+// 7) Function Call Operator Overloading
+class Functor {
+public:
+    void operator()() {}
+};
+
+Functor f;
+f();            // left operand decides operator()
+
+
+// 8) Overloaded Operators
+// Left operand type checked first
+class Num {
+public:
+    Num operator+(const Num& other) { return Num(); }
+};
+
+Num n1, n2;
+n1 + n2;        // left operand decides overload
+
+
+// 9) Bitwise Compound Assignment
+int q = 5;
+long long r = 100;
+q &= r;         // result converted back to int
+
+
+// ================= MOST COMMON COMPETITIVE PROGRAMMING TRAPS =================
+
+// 1) Shift overflow
+1 << 31;        // undefined
+1LL << 31;      // correct
+
+// 2) Silent truncation
+int t = 0;
+t += 1e18;      // overflow
+
+// 3) abs(INT_MIN) overflow
+int z = INT_MIN;
+abs(z);         // undefined
+
+// Correct way:
+llabs((long long)z);
